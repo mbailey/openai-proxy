@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  openai-proxy:
+    image: haproxy:2.8-alpine
+    container_name: openai-proxy
+    ports:
+      - "2020:2020"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./bin/generate-config.sh:/docker-entrypoint-init.d/generate-config.sh:ro
+      - ./openai-proxy-simple.yaml:/etc/openai-proxy/config.yaml:ro
+    environment:
+      - CONFIG_FILE=/etc/openai-proxy/config.yaml
+    command: |
+      sh -c '
+        /docker-entrypoint-init.d/generate-config.sh &&
+        haproxy -f /usr/local/etc/haproxy/haproxy.cfg
+      '
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Optional: Ollama for local LLM
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    profiles:
+      - with-ollama
+
+volumes:
+  ollama_data:
