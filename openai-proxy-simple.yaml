@@ -1,0 +1,29 @@
+# OpenAI Proxy Simple Configuration
+# Edit this file to control which services handle your API requests
+
+# Service Configuration (pick one backend per service)
+services:
+  # Chat/LLM Service
+  chat: ollama          # Options: openai, ollama, custom
+  
+  # Speech-to-Text Service  
+  transcription: ailocal # Options: openai, ailocal, whisper, custom
+  
+  # Text-to-Speech Service
+  speech: local         # Options: openai, local, custom
+
+# Local Service Endpoints (only needed if using local services)
+endpoints:
+  ollama: localhost:11434
+  whisper: localhost:2022
+  local_tts: localhost:8880
+  
+# Custom endpoints (if using 'custom' backend)
+custom:
+  chat: http://your-custom-llm:8000
+  transcription: http://your-custom-stt:8001
+  speech: http://your-custom-tts:8002
+
+# OpenAI API Key (only needed if using 'openai' backend)
+# Can also be set via OPENAI_API_KEY environment variable
+openai_api_key: sk-...
